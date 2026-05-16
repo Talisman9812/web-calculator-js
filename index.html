@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1f2937, #111827);
+      padding: 20px;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 360px;
+      background: #0f172a;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .app-title {
+      color: #e5e7eb;
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    .display {
+      width: 100%;
+      height: 80px;
+      border: none;
+      outline: none;
+      border-radius: 16px;
+      background: #020617;
+      color: #ffffff;
+      font-size: 2rem;
+      text-align: right;
+      padding: 15px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 64px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      background: #334155;
+      color: #ffffff;
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      background: #475569;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .operator {
+      background: #2563eb;
+    }
+
+    .operator:hover {
+      background: #1d4ed8;
+    }
+
+    .equal {
+      background: #16a34a;
+    }
+
+    .equal:hover {
+      background: #15803d;
+    }
+
+    .clear {
+      background: #dc2626;
+    }
+
+    .clear:hover {
+      background: #b91c1c;
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    .footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <h1 class="app-title">Pocket Calculator</h1>
+
+    <input type="text" class="display" id="display" value="" readonly />
+
+    <section class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button onclick="backspace()">⌫</button>
+      <button onclick="appendValue('(')">(</button>
+      <button onclick="appendValue(')')">)</button>
+
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button class="operator" onclick="appendValue('/')">÷</button>
+
+      <button onclick="appendValue('4')">4</button> 
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button class="operator" onclick="appendValue('*')">×</button>
+
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button class="operator" onclick="appendValue('-')">−</button>
+
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button class="operator" onclick="appendValue('+')">+</button>
+
+      <button onclick="appendValue('0')">0</button>
+      <button onclick="appendValue('.')">.</button>
+      <button onclick="squareRoot()">√</button>
+      <button class="operator" onclick="appendValue('**')">x²</button>
+
+      <button class="wide clear" onclick="clearDisplay()">Clear</button>
+      <button class="wide equal" onclick="calculate()">=</button>
+    </section>
+
+    <p class="footer">Version 1.0 • Web Calculator</p>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+
+    function appendValue(value) {
+      if (display.value === "Error") {
+        display.value = "";
+      }
+
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = "";
+    }
+
+    function backspace() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    function squareRoot() {
+      try {
+        const number = Number(display.value);
+
+        if (display.value === "" || number < 0) {
+          display.value = "Error";
+          return;
+        }
+
+        display.value = Math.sqrt(number);
+      } catch {
+        display.value = "Error";
+      }
+    }
+
+    function calculate() {
+      try {
+        let expression = display.value;
+
+        if (/^[+*\/]/.test(expression)) {
+            display.value = "Error";
+            return;
+        }
+
+        if (expression === "") {
+          display.value = "Error";
+          return;
+        }
+
+        expression = expression.replace(/%/g, "/100");
+
+        const result = Function(`"use strict"; return (${expression})`)();
+
+        if (!Number.isFinite(result)) {
+          display.value = "Error";
+          return;
+        }
+
+        display.value = result;
+      } catch {
+        display.value = "Error";
+      }
+    }
+
+    document.addEventListener("keydown", function(event) {
+      const allowedKeys = "0123456789+-*/.%()";
+
+      if (allowedKeys.includes(event.key)) {
+        event.preventDefault();
+        appendValue(event.key);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        calculate();
+      } else if (event.key === "Backspace") {
+        event.preventDefault();
+        backspace();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        clearDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
